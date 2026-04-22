@@ -3,7 +3,6 @@ require("dotenv").config();
 
 const { BlobServiceClient } = require("@azure/storage-blob");
 const { DefaultAzureCredential } =require ("@azure/identity");
-const fs = require("fs");
 const express = require('express');
 const router = express.Router();
 
@@ -22,21 +21,42 @@ const blobServiceClient = new BlobServiceClient(
 
 const containerClient = blobServiceClient.getContainerClient(BLOB_CONTAINER);
 
-router.post('/upload',upload.single('file'),async(req,res)=>{
-    const blobName=req.file.filename;
-    const blobClient = containerClient.getBlockBlobClient(blobName);
+router.post('/upload',async(req,res)=>{
+  try {
+    // AI Generated error check
+    const contentLength = parseInt(req.headers['content-length'] ?? '0');
+    if (!contentLength) {
+    res.status(400).json({ error: 'No file provided' });
+    return;
+    }
 
-    await blobClient.uploadData(req.file.buffer, {
-        blobHTTPHeaders: { blobContentType: req.file.mimetype }
+    const mimeType = req.headers['content-type'];
+    const fileName = req.headers['x-file-name'] ?? `upload-${Date.now()}`;
+
+    const blobClient = containerClient.getBlockBlobClient(fileName);
+
+    // AI generated stream byffer and concurrent connections 
+    await blobClient.uploadStream(req, 4 * 1024 * 1024, 4, {
+      blobHTTPHeaders: { blobContentType: mimeType }
     });
     res.json({ imageUrl: blobClient.url });
+    } catch (error) {
+    console.error('Upload failed:', error);
+    res.status(500).json({ error: 'Upload failed' });
+  }
 });
 
 router.get('/image/:imgName',async(req,res)=>{
+try {
+
     const blobClient = containerClient.getBlockBlobClient(req.params.imgName) 
     const imgProperties = await blobClient.getProperties();
     const imgDownload = await blobClient.download();
     res.setHeader('Content-Type', imgProperties.contentType || 'image/jpeg');
     imgDownload.readableStreamBody?.pipe(res);
-
+      } catch (error) {
+        // AI generated error 
+    console.error('Download failed:', error);
+    res.status(500).json({ error: 'Image not found' });
+  }
 });
