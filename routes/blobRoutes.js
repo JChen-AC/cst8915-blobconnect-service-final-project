@@ -28,19 +28,21 @@ router.post('/upload',async(req,res)=>{
     res.status(400).json({ error: 'No file provided' });
     return;
     }
-
+    console.log("Getting headers values");
     const mimeType = req.headers['content-type'];
     const fileName = req.headers['x-file-name'] ?? `upload-${Date.now()}`;
 
     const blobClient = containerClient.getBlockBlobClient(fileName);
+    console.log("streaming to blob");
 
     // AI generated stream byffer and concurrent connections 
     await blobClient.uploadStream(req, 4 * 1024 * 1024, 4, {
       blobHTTPHeaders: { blobContentType: mimeType }
     });
+    console.log("done stream");
     res.json({ fileName: fileName });
     } catch (error) {
-    console.error('Upload failed:', error);
+    console.error('Upload failed in upload:', error);
     res.status(500).json({ error: 'Upload failed' });
   }
 });
