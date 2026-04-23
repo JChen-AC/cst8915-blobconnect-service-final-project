@@ -38,7 +38,7 @@ router.post('/upload',async(req,res)=>{
     await blobClient.uploadStream(req, 4 * 1024 * 1024, 4, {
       blobHTTPHeaders: { blobContentType: mimeType }
     });
-    res.json({ imageUrl: blobClient.url });
+    res.json({ fileName: fileName });
     } catch (error) {
     console.error('Upload failed:', error);
     res.status(500).json({ error: 'Upload failed' });
