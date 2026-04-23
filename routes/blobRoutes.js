@@ -1,6 +1,4 @@
 require("dotenv").config();
-
-
 const { BlobServiceClient } = require("@azure/storage-blob");
 const { DefaultAzureCredential } =require ("@azure/identity");
 const express = require('express');
@@ -9,11 +7,12 @@ const router = express.Router();
 const BLOB_ADDRESS = process.env.BLOB_ADDRESS;
 const BLOB_CONTAINER = process.env.BLOB_CONTAINER;
 
-// AI GENERATE Error Check
-if (!BLOB_ADDRESS || !BLOB_CONTAINER) {
-  throw new Error('Missing required environment variables: BLOB_ADDRESS, BLOB_CONTAINER');
+if(!BLOB_ADDRESS){
+            throw new Error('Missing required environment variables: BLOB_ADDRESS');
 }
-
+if(!BLOB_CONTAINER){
+            throw new Error('Missing required environment variables: BLOB_ADDRESS');
+}
 const blobServiceClient = new BlobServiceClient(
     BLOB_ADDRESS,
     new DefaultAzureCredential()
@@ -60,3 +59,11 @@ try {
     res.status(500).json({ error: 'Image not found' });
   }
 });
+
+// Health check for Kubernetes probes
+router.get('/health', (req, res) => {
+  res.status(200).send('OK');
+});
+
+
+module.exports = router;

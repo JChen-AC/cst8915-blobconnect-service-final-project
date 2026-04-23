@@ -23,4 +23,4 @@ EXPOSE 3005
 ENV APP_VERSION=$APP_VERSION
 
 # Start the app
-CMD [ "npm", "start" ]
+CMD [ "node", "app.js" ]
